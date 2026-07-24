@@ -1,11 +1,9 @@
 # Configurable Rate Limiter
 
-A per-API-key, tier-configurable rate limiter for a Stripe/Twilio-style public API
+A per-API-key, tier-configurable rate limiter for a public API
 platform. Token-bucket algorithm, in-memory state, wrapped in a thin NestJS demo.
 
-- **`DESIGN.md`** — the design document (algorithm, state, failure modes, scaling, observability).
-- **`EXPLAIN.md`** — a half-page, plain-language "why not just a counter?" note.
-- **`AI-USAGE.md`** — how AI was used to produce this.
+- **`PROBE.md`** — the design document (algorithm, state, failure modes, scaling, observability).
 
 The core algorithm lives in **`src/rate-limiter/`** and has zero framework
 dependencies — the NestJS parts (`messages/`, `common/`, `observability/`) only
