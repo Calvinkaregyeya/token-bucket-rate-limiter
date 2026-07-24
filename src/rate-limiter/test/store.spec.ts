@@ -1,5 +1,5 @@
-import { MemoryStore } from './store';
-import { LimitConfig } from './types';
+import { MemoryStore } from '../store';
+import { LimitConfig } from '../types';
 
 const cfg: LimitConfig = { limit: 3, window: '1m' };
 

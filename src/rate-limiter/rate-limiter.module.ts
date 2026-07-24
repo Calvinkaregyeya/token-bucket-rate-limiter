@@ -15,10 +15,7 @@ import { RateLimiter } from './rate-limiter';
     {
       provide: RateLimiter,
       useFactory: (store: MemoryStore, metrics: Metrics) =>
-        new RateLimiter({
-          store,
-          onStoreTimeout: () => metrics.recordStoreTimeout(),
-        }),
+        new RateLimiter({ store, metrics }),
       inject: [MemoryStore, Metrics],
     },
   ],

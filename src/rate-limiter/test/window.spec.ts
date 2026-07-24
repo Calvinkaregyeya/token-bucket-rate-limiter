@@ -1,4 +1,4 @@
-import { parseWindow } from './window';
+import { parseWindow } from '../window';
 
 describe('parseWindow', () => {
   it('parses each supported unit into seconds', () => {

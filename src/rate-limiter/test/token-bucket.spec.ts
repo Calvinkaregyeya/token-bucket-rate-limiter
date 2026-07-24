@@ -1,5 +1,5 @@
-import { bucketParams, tokenBucket } from './token-bucket';
-import { BucketState, Decision, LimitConfig } from './types';
+import { bucketParams, tokenBucket } from '../token-bucket';
+import { BucketState, Decision, LimitConfig } from '../types';
 
 const cfg: LimitConfig = { limit: 5, window: '1m' }; // 5 tokens, refill 5/60 per sec
 

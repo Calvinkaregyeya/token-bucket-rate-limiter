@@ -2,8 +2,6 @@
 export interface LimitConfig {
   /**
    * Sustained number of requests allowed per window. This is ALSO the burst
-   * capacity: by design (decision D1) burst is locked to equal the limit, so a
-   * single number fully describes the customer-facing limit ("100 per minute").
    */
   limit: number;
   /** Window string, e.g. "1s", "30s", "5m", "1h", "1d". */

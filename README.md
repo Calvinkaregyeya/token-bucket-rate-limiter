@@ -24,12 +24,11 @@ pnpm start       # boot the demo on http://localhost:3000
 
 Every key is a fixture defined in `src/rate-limiter/config.ts`:
 
-| API key                | Tier       | Effective limit        |
-| ---------------------- | ---------- | ---------------------- |
-| `sk_test_free`         | free       | 5 / minute             |
-| `sk_test_pro`          | pro        | 60 / minute            |
-| `sk_test_enterprise`   | enterprise | 1000 / minute          |
-| `sk_test_custom`       | pro        | 10 / 10s (key override)|
+| API key                | Tier       | Effective limit |
+| ---------------------- | ---------- | --------------- |
+| `sk_test_free`         | free       | 5 / minute      |
+| `sk_test_pro`          | pro        | 60 / minute     |
+| `sk_test_enterprise`   | enterprise | 1000 / minute   |
 
 Fire 6 requests at the free key (limit 5) and watch it flip to `429`:
 
@@ -68,7 +67,7 @@ src/rate-limiter/
   token-bucket.ts     # the pure allow/deny algorithm (deliverable B)
   store.ts            # Store interface + MemoryStore (the atomicity boundary)
   rate-limiter.ts     # orchestrator: timeout + fail-open
-  config.ts           # tier defaults + per-key overrides
+  config.ts           # tier defaults + api-key registry
   metrics.ts          # the 3 observability signals
   *.spec.ts           # deterministic tests (injected clock, no sleeps)
 src/common/rate-limit.guard.ts   # extracts the key, sets headers, throws 429

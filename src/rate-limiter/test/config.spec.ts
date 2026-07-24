@@ -1,16 +1,11 @@
-import { API_KEYS, resolveLimit, TIER_LIMITS } from './config';
+import { API_KEYS, resolveLimit, TIER_LIMITS } from '../config';
 
 describe('resolveLimit', () => {
-  it('returns the tier default when there is no override', () => {
+  it('returns the tier default for a key', () => {
     expect(resolveLimit({ tier: 'free' })).toEqual(TIER_LIMITS.free);
     expect(resolveLimit({ tier: 'enterprise' })).toEqual(
       TIER_LIMITS.enterprise,
     );
-  });
-
-  it('lets a per-key override win over the tier default', () => {
-    const override = { limit: 10, window: '10s' };
-    expect(resolveLimit({ tier: 'pro', override })).toEqual(override);
   });
 });
 

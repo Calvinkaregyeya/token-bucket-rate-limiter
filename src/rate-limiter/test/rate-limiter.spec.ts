@@ -1,6 +1,7 @@
-import { RateLimiter } from './rate-limiter';
-import { MemoryStore, Store } from './store';
-import { Decision, LimitConfig } from './types';
+import { RateLimiter } from '../rate-limiter';
+import { MemoryStore, Store } from '../store';
+import { Metrics } from '../metrics';
+import { Decision, LimitConfig } from '../types';
 
 const cfg: LimitConfig = { limit: 2, window: '1m' };
 
@@ -29,36 +30,53 @@ describe('RateLimiter', () => {
     expect((await rl.check('k', cfg)).allowed).toBe(true);
   });
 
-  it('fails OPEN when the store errors, flagging the decision and firing the hook', async () => {
+  it('records every decision to metrics (allow and deny)', async () => {
+    const store = new MemoryStore();
+    const metrics = new Metrics();
+    const rl = new RateLimiter({ store, now: () => 1_000_000, metrics });
+
+    await rl.check('k', cfg); // allowed
+    await rl.check('k', cfg); // allowed
+    await rl.check('k', cfg); // denied (limit is 2)
+
+    expect(metrics.allowed).toBe(2);
+    expect(metrics.denied).toBe(1);
+    expect(metrics.storeTimeouts).toBe(0);
+  });
+
+  it('fails OPEN when the store errors, recording a store timeout + fail-open decision', async () => {
     const failing: Store = {
       consume: () => Promise.reject(new Error('redis down')),
     };
-    const onStoreTimeout = jest.fn();
-    const rl = new RateLimiter({ store: failing, onStoreTimeout });
+    const metrics = new Metrics();
+    const rl = new RateLimiter({ store: failing, metrics });
 
     const decision = await rl.check('k', cfg);
 
     expect(decision.allowed).toBe(true);
     expect(decision.failOpen).toBe(true);
-    expect(onStoreTimeout).toHaveBeenCalledTimes(1);
+    expect(metrics.storeTimeouts).toBe(1);
+    expect(metrics.failOpen).toBe(1);
+    expect(metrics.allowed).toBe(1);
   });
 
   it('fails OPEN when the store hangs past the timeout', async () => {
     const hanging: Store = {
       consume: () => new Promise<Decision>(() => {}), // never resolves
     };
-    const onStoreTimeout = jest.fn();
+    const metrics = new Metrics();
     const rl = new RateLimiter({
       store: hanging,
       storeTimeoutMs: 5,
-      onStoreTimeout,
+      metrics,
     });
 
     const decision = await rl.check('k', cfg);
 
     expect(decision.allowed).toBe(true);
     expect(decision.failOpen).toBe(true);
-    expect(onStoreTimeout).toHaveBeenCalledTimes(1);
+    expect(metrics.storeTimeouts).toBe(1);
+    expect(metrics.failOpen).toBe(1);
   });
 
   it('defaults the clock to Date.now (works under fake timers)', async () => {

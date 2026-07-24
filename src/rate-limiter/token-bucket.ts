@@ -41,8 +41,6 @@ export function tokenBucket(
   // First time we see this key: start with a full bucket.
   const last: BucketState = prev ?? { tokens: capacity, lastRefillMs: now };
 
-  // Lazily refill based on elapsed time, capped at capacity. Guard against a
-  // clock that appears to move backwards (elapsed can never be negative).
   const elapsedSec = Math.max(0, (now - last.lastRefillMs) / 1000);
   const tokens = Math.min(capacity, last.tokens + elapsedSec * refillPerSec);
 

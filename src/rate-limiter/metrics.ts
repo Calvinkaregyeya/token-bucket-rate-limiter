@@ -1,15 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-/**
- * Minimal in-memory observability covering the three signals from the design
- * doc (deliverable 10). In production these would be Prometheus counters and
- * structured logs; here they are exposed via GET /metrics so the signals are
- * visible while running the demo.
- *
- *   1. deny rate            — is limiting actually happening?
- *   2. store timeouts        — are we silently failing open? (the dangerous one)
- *   3. top throttled keys    — who is affected? abuse vs. under-provisioning
- */
 @Injectable()
 export class Metrics {
   allowed = 0;
